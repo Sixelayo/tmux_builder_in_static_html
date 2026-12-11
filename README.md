@@ -6,7 +6,7 @@ A simple tmux startup script builder in a **static hmtl** page. Made by me and m
 
 # Quickstart
 
-Go to [Sixelayo.github.io/tmux_builder_in_static_html/](Sixelayo.github.io/tmux_builder_in_static_html/)
+Go to [this repo web page version](https://sixelayo.github.io/tmux_builder_in_static_html/) or clone and open `index.html`
 
 Clicking arround should be enough to intuitively figure out everything. What you may miss after 15s of playing arround :
 - draging from edges to create new pane
