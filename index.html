@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>tmux Builder</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="header">
+  <h1>tmux builder</h1>
+  <span style="color:#555;font-size:12px;">startup script visual builder</span>
+</div>
+
+<div id="main">
+  <div id="tree-panel">
+    <div id="tree-header">Sessions</div>
+    <div id="tree-scroll"></div>
+    <div id="tree-footer">
+      <button class="btn btn-primary" onclick="addSession()" style="width:100%">+ New Session</button>
+    </div>
+  </div>
+
+  <div id="splitter"></div>
+
+  <div id="preview-panel">
+    <div id="preview-header"></div>
+    <div id="preview-body"></div>
+  </div>
+</div>
+
+<div id="bottom-bar">
+  <span id="status-text">tmux builder ready</span>
+  <span id="undo-toast" class="hidden"><span class="undo-label"></span><button onclick="undoDelete()" title="Undo (Ctrl+Z)">Undo</button></span>
+  <div class="export-btns">
+    <button class="btn-export" onclick="exportSelected()">Export Session</button>
+    <button class="btn-export" onclick="openExportMulti()">Export Multiple…</button>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay hidden" id="modal-overlay" onclick="handleOverlayClick(event)">
+  <div class="modal">
+    <div class="modal-hd">
+      <span class="modal-hd-title" id="modal-title">Export Script</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-ft" id="modal-ft"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

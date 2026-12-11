@@ -1,0 +1,297 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+  background: #1a1b1e; color: #cccccc;
+  height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+}
+
+/* ---- Header ---- */
+#header {
+  background: #252526; border-bottom: 1px solid #3d3d3d;
+  padding: 8px 16px; display: flex; align-items: center; gap: 16px; flex-shrink: 0;
+}
+#header h1 { font-size: 14px; color: #4ec9b0; font-weight: normal; }
+
+/* ---- Main layout ---- */
+#main { display: flex; flex: 1; overflow: hidden; }
+
+/* ---- Left tree panel ---- */
+#tree-panel {
+  width: 280px; background: #252526; border-right: 1px solid #3d3d3d;
+  display: flex; flex-direction: column; overflow: hidden; flex-shrink: 0;
+}
+#tree-header {
+  padding: 8px 12px; font-size: 11px; color: #888;
+  text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid #3d3d3d;
+}
+#tree-scroll { flex: 1; overflow-y: auto; padding: 6px 0; }
+#tree-footer { padding: 8px 12px; border-top: 1px solid #3d3d3d; }
+
+/* ---- Panel splitter ---- */
+#splitter {
+  width: 4px; background: #3d3d3d; cursor: col-resize; flex-shrink: 0; transition: background 0.1s;
+}
+#splitter:hover, #splitter.dragging { background: #4ec9b0; }
+
+/* ---- Tree nodes ---- */
+.tree-node {
+  display: flex; align-items: center; padding: 3px 8px; cursor: pointer;
+  user-select: none; border-radius: 3px; margin: 1px 4px; gap: 4px; font-size: 13px; min-height: 24px;
+}
+.tree-node:hover { background: #2a2d2e; }
+.tree-node.selected { background: #094771; color: #fff; }
+
+.node-icon { color: #666; font-size: 10px; width: 14px; flex-shrink: 0; text-align: center; }
+.node-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.node-actions { display: none; gap: 2px; flex-shrink: 0; }
+.tree-node:hover .node-actions, .tree-node.selected .node-actions { display: flex; }
+
+.node-btn {
+  background: none; border: none; color: #888; cursor: pointer;
+  padding: 1px 4px; border-radius: 2px; font-size: 11px; line-height: 1.4;
+}
+.node-btn:hover { background: #3d3d3d; color: #ccc; }
+.node-btn.danger:hover { background: #5a1d1d; color: #f48771; }
+.node-btn.active { color: #4ec9b0; }
+
+.indent-1 { padding-left: 8px; }
+.indent-2 { padding-left: 24px; }
+.indent-3 { padding-left: 40px; }
+.session-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+.collapse-btn {
+  background: none; border: none; color: #666; cursor: pointer;
+  padding: 0; font-size: 9px; width: 12px; text-align: center; flex-shrink: 0; transition: transform 0.1s;
+}
+.collapse-btn.collapsed { transform: rotate(-90deg); }
+
+.rename-input {
+  background: #1a1b1e; border: 1px solid #4ec9b0; color: #fff;
+  padding: 0 4px; font-family: inherit; font-size: 13px;
+  border-radius: 2px; flex: 1; min-width: 0; outline: none; height: 20px;
+}
+
+/* Focus pane indicator in tree */
+.pane-focus-mark {
+  font-size: 9px; flex-shrink: 0; width: 10px; text-align: center;
+  color: #4ec9b0;
+}
+
+/* ---- Right preview panel ---- */
+#preview-panel { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+#preview-header {
+  padding: 5px 12px; border-bottom: 1px solid #3d3d3d; background: #252526;
+  display: flex; align-items: center; gap: 6px; flex-shrink: 0; min-height: 36px; flex-wrap: wrap;
+}
+.sess-label { font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: 1px; white-space: nowrap; flex-shrink: 0; }
+.win-tab {
+  padding: 2px 10px; border-radius: 3px; cursor: pointer; font-size: 12px;
+  color: #888; border: 1px solid transparent; background: none; font-family: inherit; white-space: nowrap;
+}
+.win-tab:hover { color: #ccc; background: #2a2d2e; }
+.win-tab.active { color: #fff; background: #094771; border-color: #1177bb; }
+
+.layout-select {
+  background: #2d2d2d; border: 1px solid #555; color: #ccc;
+  padding: 2px 6px; font-family: inherit; font-size: 11px;
+  cursor: pointer; border-radius: 3px; outline: none; margin-left: auto;
+}
+.layout-select:hover { background: #3d3d3d; }
+
+/* ---- Preview body ---- */
+#preview-body {
+  flex: 1; display: flex; flex-direction: column; overflow: hidden; padding: 10px; gap: 10px;
+}
+.preview-empty {
+  flex: 1; display: flex; align-items: center; justify-content: center; color: #555; font-size: 13px;
+}
+
+/* ---- Pane stage (absolute-positioned layout) ---- */
+.preview-stage-wrap {
+  flex: 1; min-height: 0;
+  border: 1px solid #2a2a2a; border-radius: 3px; overflow: hidden;
+}
+.preview-stage {
+  position: relative; width: 100%; height: 100%; background: #0d0d0d;
+}
+
+/* ---- Pane boxes ---- */
+.pane-box {
+  position: absolute; background: #1a1b1e; border: 1px solid #2e2e2e;
+  cursor: pointer; padding: 6px 8px;
+  display: flex; flex-direction: column; gap: 2px;
+  overflow: hidden; transition: border-color 0.1s;
+  border-radius: 6px;
+}
+.pane-box:hover { border-color: #4a4a4a; background: #1e2024; }
+.pane-box.active { border-color: #4ec9b0; background: #0d1f1c; }
+.pane-box.swap-source { border-color: #dcdcaa !important; background: #1e1c0f !important; }
+.pane-box.swap-hover  { border-color: #ce9178 !important; background: #1f1410 !important; }
+body.swap-cursor, body.swap-cursor * { cursor: grabbing !important; }
+body.corner-drag-active, body.corner-drag-active * { cursor: crosshair !important; }
+
+/* ---- Corner zones (Blender-style split handles) ---- */
+.corner-zone {
+  position: absolute; width: min(26px, 35%); height: min(26px, 35%);
+  cursor: crosshair; z-index: 5; box-sizing: border-box;
+  border: 0 solid #3a3a3a; transition: background 0.1s, border-color 0.1s;
+}
+/* L-shaped brackets: always faintly visible, teal on pane hover, filled on corner hover */
+.corner-zone.corner-tl { top: 0; left: 0;     border-top-width: 2px;    border-left-width: 2px;  border-radius: 6px 0 0 0; }
+.corner-zone.corner-tr { top: 0; right: 0;    border-top-width: 2px;    border-right-width: 2px; border-radius: 0 6px 0 0; }
+.corner-zone.corner-bl { bottom: 0; left: 0;  border-bottom-width: 2px; border-left-width: 2px;  border-radius: 0 0 0 6px; }
+.corner-zone.corner-br { bottom: 0; right: 0; border-bottom-width: 2px; border-right-width: 2px; border-radius: 0 0 6px 0; }
+.pane-box:hover .corner-zone { border-color: #4ec9b0; }
+.corner-zone:hover { background: rgba(78, 201, 176, 0.28); }
+
+/* ---- Outer-edge zones (add a full-width / full-height pane) ---- */
+.edge-zone { position: absolute; z-index: 4; cursor: crosshair; transition: background 0.1s; }
+.edge-zone.edge-left   { left: 0; top: 0; bottom: 0; width: 8px; }
+.edge-zone.edge-right  { right: 0; top: 0; bottom: 0; width: 8px; }
+.edge-zone.edge-top    { top: 0; left: 0; right: 0; height: 8px; }
+.edge-zone.edge-bottom { bottom: 0; left: 0; right: 0; height: 8px; }
+.edge-zone:hover { background: rgba(78, 201, 176, 0.55); }
+.edge-preview {
+  position: absolute; z-index: 20; pointer-events: none;
+  background: rgba(78, 201, 176, 0.18); border: 2px dashed #4ec9b0; border-radius: 6px;
+}
+
+/* ---- Split preview line ---- */
+.split-preview {
+  position: absolute; z-index: 20; pointer-events: none;
+  background: #4ec9b0; opacity: 0.75; border-radius: 1px;
+}
+.split-preview.h { width: 2px; }
+.split-preview.v { height: 2px; }
+
+.pane-box-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.pane-box-num { font-size: 10px; color: #555; flex-shrink: 0; }
+.pane-box-name { font-size: 12px; cursor: text; color: #9cdcfe; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Pane actions in the preview. The right margin keeps them clear of the corner split handle. */
+.pane-box-actions { display: flex; gap: 1px; flex-shrink: 0; margin-left: auto; margin-right: 20px; }
+.pane-box-actions .pane-act { display: none; font-size: 11px; padding: 0 4px; }
+.pane-box:hover .pane-act, .pane-box.active .pane-act, .pane-box-actions .pane-act.active { display: block; }
+.pane-box-top .rename-input { height: 18px; font-size: 12px; margin-right: 20px; }
+.pane-box-cmds { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 1px; overflow: hidden; }
+.pane-box-cmd { font-size: 11px; color: #6a6a6a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pane-box-cmd::before { content: '$ '; color: #4ec9b0; opacity: 0.6; }
+
+/* ---- Pane dividers ---- */
+.pane-divider {
+  position: absolute; z-index: 10;
+}
+.pane-divider.h { cursor: col-resize; }
+.pane-divider.v { cursor: row-resize; }
+.pane-divider::after {
+  content: ''; position: absolute; background: transparent; transition: background 0.15s;
+}
+.pane-divider.h::after { left: 50%; top: 10%; width: 2px; height: 80%; transform: translateX(-50%); border-radius: 1px; }
+.pane-divider.v::after { top: 50%; left: 10%; height: 2px; width: 80%; transform: translateY(-50%); border-radius: 1px; }
+.pane-divider:hover::after, .pane-divider.dragging::after { background: #4ec9b0; }
+
+/* ---- Pane detail panel ---- */
+.pane-detail {
+  background: #252526; border: 1px solid #3d3d3d; border-radius: 3px;
+  padding: 8px 12px; flex-shrink: 0; max-height: 190px; overflow-y: auto;
+}
+.detail-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+.detail-label {
+  font-size: 11px; color: #666; flex-shrink: 0; width: 46px;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+
+.pane-name-field {
+  background: #1a1b1e; border: 1px solid #3d3d3d; color: #9cdcfe;
+  padding: 2px 6px; font-family: inherit; font-size: 12px; border-radius: 2px; outline: none; flex: 1;
+}
+.pane-name-field:focus { border-color: #4ec9b0; }
+
+.cmd-list { display: flex; flex-direction: column; gap: 4px; }
+.cmd-row { display: flex; align-items: center; gap: 6px; }
+.cmd-prompt { color: #4ec9b0; font-size: 12px; flex-shrink: 0; }
+.cmd-field {
+  flex: 1; background: #1a1b1e; border: 1px solid #3d3d3d; color: #ccc;
+  padding: 2px 6px; font-family: inherit; font-size: 12px; border-radius: 2px; outline: none;
+}
+.cmd-field:focus { border-color: #555; }
+.cmd-del { background: none; border: none; color: #555; cursor: pointer; font-size: 15px; line-height: 1; padding: 0 2px; }
+.cmd-del:hover { color: #f48771; }
+.cmd-hint { color: #555; font-size: 11px; padding: 3px 0; }
+
+/* ---- Buttons ---- */
+.btn {
+  background: #3d3d3d; border: 1px solid #555; color: #ccc;
+  padding: 4px 10px; font-family: inherit; font-size: 12px; cursor: pointer; border-radius: 3px;
+}
+.btn:hover { background: #4d4d4d; color: #fff; }
+.btn-primary { background: #0e639c; border-color: #1177bb; color: #fff; }
+.btn-primary:hover { background: #1177bb; }
+.btn-sm { padding: 2px 7px; font-size: 11px; }
+
+/* ---- Bottom bar ---- */
+#bottom-bar {
+  background: #007acc; padding: 2px 16px; font-size: 11px;
+  color: #fff; display: flex; align-items: center; gap: 16px; flex-shrink: 0;
+}
+.export-btns { margin-left: auto; display: flex; gap: 6px; }
+.btn-export {
+  background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.3);
+  color: #fff; padding: 1px 10px; font-family: inherit; font-size: 11px; cursor: pointer; border-radius: 3px;
+}
+.btn-export:hover { background: rgba(0,0,0,0.35); }
+
+/* ---- Modal ---- */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+  display: flex; align-items: center; justify-content: center; z-index: 1000;
+}
+.modal-overlay.hidden { display: none; }
+.modal {
+  background: #252526; border: 1px solid #3d3d3d; border-radius: 4px;
+  width: 760px; max-width: 95vw; max-height: 85vh; display: flex; flex-direction: column;
+}
+.modal-hd {
+  padding: 10px 16px; border-bottom: 1px solid #3d3d3d;
+  display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+}
+.modal-hd-title { font-size: 13px; color: #ccc; }
+.modal-close { background: none; border: none; color: #888; cursor: pointer; font-size: 16px; line-height: 1; padding: 0 4px; }
+.modal-close:hover { color: #fff; }
+.modal-body { flex: 1; overflow-y: auto; padding: 12px 16px; }
+.modal-ft { padding: 8px 16px; border-top: 1px solid #3d3d3d; display: flex; gap: 8px; justify-content: flex-end; flex-shrink: 0; }
+
+.session-pick-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.session-pick-row { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; user-select: none; }
+.session-pick-row input[type=checkbox] { cursor: pointer; accent-color: #4ec9b0; }
+.session-pick-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+.script-out {
+  background: #1a1b1e; border: 1px solid #3d3d3d; border-radius: 3px; padding: 12px;
+  font-family: 'Cascadia Code', 'Fira Code', monospace; font-size: 12px; color: #ce9178;
+  white-space: pre; overflow: auto; max-height: 55vh; tab-size: 2;
+}
+
+/* ---- Scrollbar ---- */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #1a1b1e; }
+::-webkit-scrollbar-thumb { background: #3d3d3d; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #555; }
+
+/* Keep the status hint on one line */
+#status-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.export-btns { flex-shrink: 0; }
+.btn-export { white-space: nowrap; }
+
+/* ---- Undo offer after a delete ---- */
+#undo-toast {
+  display: flex; align-items: center; gap: 8px; flex-shrink: 0; white-space: nowrap;
+  background: rgba(0,0,0,0.35); border-radius: 3px; padding: 1px 4px 1px 10px;
+}
+#undo-toast.hidden { display: none; }
+#undo-toast button {
+  background: #fff; border: none; color: #005a9e; font-family: inherit; font-size: 11px;
+  font-weight: bold; padding: 1px 10px; border-radius: 3px; cursor: pointer;
+}
+#undo-toast button:hover { background: #dcdcaa; }
